@@ -15,7 +15,7 @@ Scan your Hugo project for draft content, review what's waiting to be published,
 
 ```bash
 # From your project's .claude/skills directory
-git submodule add https://github.com/k3nd477/draft-list draft-list
+git submodule add https://github.com/k3nd477/skill-draft-list draft-list
 ```
 
 ### Manual
