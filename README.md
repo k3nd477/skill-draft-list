@@ -58,15 +58,38 @@ If no `config.json` is found, sensible defaults are used automatically.
 /draft-list
 ```
 
-### List drafts and publish with a specific date
+### List drafts and interactively publish
 
 ```
-/draft-list 2026-03-15
+/draft-list --publish
 ```
 
-### Example Session
+### Publish with a specific date
 
 ```
+/draft-list --publish 2026-03-15
+```
+
+### Example: List only
+
+```
+Draft Content
+=============
+
+  #   Title                        Date         Path
+  --  ---------------------------  -----------  ----------------------------------------
+  1   How to Use Hugo Shortcodes   2026-02-20   content/blog/hugo-shortcodes.md
+  2   Episode 008: Alex Rivera     2026-02-28   content/episodes/0008-alex-rivera/index.md
+  3   Getting Started Guide        (no date)    content/guides/getting-started.md
+
+3 draft(s) found.
+```
+
+### Example: Publish mode
+
+```
+/draft-list --publish
+
 Draft Content
 =============
 

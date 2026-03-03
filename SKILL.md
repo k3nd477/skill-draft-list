@@ -1,35 +1,34 @@
 ---
 name: draft-list
-description: Scan a Hugo project for draft content, display a selectable list, and publish selected items by setting draft to false and updating the date.
-argument-hint: "[date YYYY-MM-DD]"
+description: Scan a Hugo project for draft content and display a numbered list. Use --publish to interactively select and publish drafts.
+argument-hint: "[--publish [YYYY-MM-DD]]"
 allowed-tools: Read, Glob, Edit, Bash
 ---
 
 # Draft List: View and Publish Hugo Draft Content
 
-Scan a Hugo content directory for markdown files with `draft: true` in frontmatter, display them as a numbered list, and allow the user to select items to publish.
+Scan a Hugo content directory for markdown files with `draft: true` in frontmatter and display them as a numbered list.
 
 ## What This Skill Does
 
-1. Loads configuration (content directory, date format)
+1. Loads configuration (content directory)
 2. Scans Hugo content for all markdown files with `draft: true`
 3. Displays a numbered list with title, path, and current date
-4. Prompts the user to select items to publish
-5. Updates selected files: sets `draft: false` and updates `date` to today or a specified date
+4. If `--publish` flag is present: prompts for selection and publishes selected items
 
 ---
 
 ## Input Parsing
 
 Parse `$ARGUMENTS` as:
-- **Optional date**: A date string in `YYYY-MM-DD` format (e.g. `2026-03-15`)
-  - If provided, use this as the publish date for all selected files
-  - If not provided, use today's date (from context or system)
+- **`--publish`** (optional flag): activates publish mode after displaying the list
+- **Date string** `YYYY-MM-DD` (optional, only valid with `--publish`): use as the publish date; defaults to today
 
 Example invocations:
 ```
 /draft-list
-/draft-list 2026-03-15
+/draft-list --publish
+/draft-list --publish 2026-03-15
 ```
 
 ---
@@ -39,7 +38,6 @@ Example invocations:
 1. Look for a `config.json` in the current working directory
 2. If not found, use these defaults:
    - `content_dir`: `./content`
-   - `date_format`: `YYYY-MM-DD` (e.g. `2026-03-02`)
 3. Verify the content directory exists; if not, report an error and exit
 
 ---
@@ -52,7 +50,7 @@ Example invocations:
    - Files starting with `.`
    - Files named `README.md`, `CLAUDE.md`, `SKILL.md`
 3. For each file found, read it and parse the YAML frontmatter
-4. Collect files where frontmatter contains `draft: true`
+4. Collect files where frontmatter contains `draft: true` (case-insensitive)
 5. For each draft file, extract:
    - `title` (from frontmatter, or derive from filename if missing)
    - `date` (from frontmatter, or `(no date)` if missing)
@@ -84,9 +82,11 @@ Draft Content
 
 Sort the list by date descending (most recent first), with `(no date)` entries at the bottom.
 
+If `--publish` was **not** passed, stop here.
+
 ---
 
-## Step 4: Prompt for Selection
+## Step 4: Prompt for Selection (publish mode only)
 
 Ask the user:
 
@@ -107,7 +107,7 @@ Parse the user's response:
 
 ---
 
-## Step 5: Confirm Publish Date
+## Step 5: Confirm Publish Date (publish mode only)
 
 If a date was passed as an argument, use it directly.
 
@@ -125,7 +125,7 @@ Press Enter to confirm, or type a date (YYYY-MM-DD) to use a different date:
 
 ---
 
-## Step 6: Update Selected Files
+## Step 6: Update Selected Files (publish mode only)
 
 For each selected file:
 
@@ -141,7 +141,7 @@ For each selected file:
 
 ---
 
-## Step 7: Summary Report
+## Step 7: Summary Report (publish mode only)
 
 After processing, report:
 
@@ -169,3 +169,4 @@ If any files failed to update, list them under Errors with the reason.
 4. **File is read-only**: report as an error, continue with other files
 5. **date value includes time and timezone**: preserve the time/timezone component, only replace the date portion
 6. **Multiple `draft:` keys in frontmatter**: update only the first occurrence
+7. **Date argument provided without `--publish`**: ignore the date argument and display list only
