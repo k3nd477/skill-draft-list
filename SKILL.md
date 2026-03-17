@@ -35,10 +35,11 @@ Example invocations:
 
 ## Step 1: Load Configuration
 
-1. Look for a `config.json` in the current working directory
-2. If not found, use these defaults:
+1. Look for a `config.json` in `.seo-content/` in the project root (i.e. `.seo-content/config.json`)
+2. If not found, look for a `config.json` in the current working directory
+3. If not found, use these defaults:
    - `content_dir`: `./content`
-3. Verify the content directory exists; if not, report an error and exit
+4. Verify the content directory exists; if not, report an error and exit
 
 ---
 
